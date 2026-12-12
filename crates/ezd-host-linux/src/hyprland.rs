@@ -125,7 +125,7 @@ pub fn free_output_name(monitors: &[HyprMonitor]) -> String {
 /// `keyword monitor NAME,WxH@HZ,auto,1`: the mode, automatic placement, scale 1.
 pub fn monitor_rule(name: &str, width: u32, height: u32, refresh_mhz: u32) -> String {
     format!(
-        "keyword monitor {name},{width}x{height}@{},auto,1",
+        "eval hl.monitor({{ output = \"{name}\", mode = \"{width}x{height}@{}\", position = \"auto\", scale = 1 }})",
         rate_text(refresh_mhz.max(1000))
     )
 }
@@ -260,7 +260,7 @@ pub fn device_for(label: &str) -> Option<String> {
 
 /// `keyword device[NAME]:output OUTPUT`.
 pub fn map_command(device: &str, output: &str) -> String {
-    format!("keyword device[{device}]:output {output}")
+    format!("eval hl.device({{ name = \"{device}\", output = \"{output}\" }})")
 }
 
 /// The `output` option's default: no mapping.
@@ -432,11 +432,11 @@ mod tests {
     fn monitor_rules() {
         assert_eq!(
             monitor_rule("ezdisplay-1", 2560, 1600, 60_000),
-            "keyword monitor ezdisplay-1,2560x1600@60,auto,1"
+            "eval hl.monitor({ output = \"ezdisplay-1\", mode = \"2560x1600@60\", position = \"auto\", scale = 1 })"
         );
         assert_eq!(
             monitor_rule("ezdisplay-2", 1920, 1080, 59_940),
-            "keyword monitor ezdisplay-2,1920x1080@59.94,auto,1"
+            "eval hl.monitor({ output = \"ezdisplay-2\", mode = \"1920x1080@59.94\", position = \"auto\", scale = 1 })"
         );
     }
 
@@ -463,7 +463,7 @@ mod tests {
         assert_eq!(device_name("My Fancy  Pen"), "my-fancy--pen");
         assert_eq!(
             map_command("ezdisplay-touch", "ezdisplay-1"),
-            "keyword device[ezdisplay-touch]:output ezdisplay-1"
+            "eval hl.device({ name = \"ezdisplay-touch\", output = \"ezdisplay-1\" })"
         );
     }
 
